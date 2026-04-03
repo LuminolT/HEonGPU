@@ -57,10 +57,14 @@ namespace heongpu
             }
             else
             {
-                host_locations_ = HostVector<Data64>(plain_size_);
+                // Use device_locations_.size() instead of plain_size_
+                // because after encode, device_locations_ has n * Q_size
+                // elements while plain_size_ is only n.
+                size_t actual_size = device_locations_.size();
+                host_locations_ = HostVector<Data64>(actual_size);
                 cudaMemcpyAsync(host_locations_.data(),
                                 device_locations_.data(),
-                                plain_size_ * sizeof(Data64),
+                                actual_size * sizeof(Data64),
                                 cudaMemcpyDeviceToHost, stream);
                 HEONGPU_CUDA_CHECK(cudaGetLastError());
 
